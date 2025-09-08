@@ -30,8 +30,31 @@ const postUser = async (req, res) => {
   }
 };
 
+const getUser = async (req,res) => {
+  try{
+  const { email, password } = req.body;
+  const findUser = await usersModel.findOne({where:{email}})
+  if (!findUser) {
+      return res.status(400).json({ error: "User is not registered" });
+    }
+  const validUser = await usersModel.findOne({
+    where:{
+      email,
+      password
+    }
+  })
+  if(!validUser) return res.status(500).send("Unable to find in DB");
+  res.status(200).json(validUser);
+  }
+  catch(err){
+    console.log(err);
+    res
+      .status(500)
+      .send({ error: err.errors?.[0]?.message || "Internal Server Error" });
+  }
+}
 
 module.exports = {
     postUser,
-
+    getUser
 }
