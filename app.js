@@ -13,7 +13,12 @@ app.use(cors(
 ));
 
 require('dotenv').config();
+require('./models');
 
+
+
+const usersRoute = require('./routes/usersRoutes');
+app.use('/',usersRoute);
 
 const port = process.env.PORT;
 
