@@ -21,7 +21,7 @@ const usersRoute = require('./routes/usersRoutes');
 app.use('/',usersRoute);
 
 const expenseRoute = require('./routes/expensesRoutes');
-app.use('/',expenseRoute);
+app.use('/expense',expenseRoute);
 
 const port = process.env.PORT;
 

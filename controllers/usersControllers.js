@@ -48,12 +48,15 @@ const getUser = async (req,res) => {
   })
   if(!validUser) return res.status(500).send("Unable to find in DB");
   bcrypt.compare(password, validUser.password, function(err, result) {
-    if(result === true){
-      return res.status(200).json(validUser);
+    if(err) {
+      return res.status(500).json({ error: "Error while checking password" });
     }
-    else return res.status(400).json(validUser);
+    if(result === true){
+      return res.status(200).json(findUser);
+    }
+    else return res.status(400).json({ error: "Invalid credentials" });
   });
-  res.status(200).json(validUser);
+  //res.status(200).json(validUser);
   }
   catch(err){
     console.log(err);
