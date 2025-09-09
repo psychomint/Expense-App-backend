@@ -1,4 +1,6 @@
 const usersModel = require('../models/users');
+const bcrypt = require('bcrypt');
+const saltRounds = 10;
 
 const postUser = async (req, res) => {
   try {
@@ -10,18 +12,20 @@ const postUser = async (req, res) => {
       return res.status(400).json({ error: "User already registered" });
     }
 
-    // create new user
-    const userInfo = await usersModel.create({
-      name,
-      email,
-      password
+    bcrypt.genSalt(saltRounds, function (err, salt) {
+        bcrypt.hash(password, salt, async function (err, hash) {
+            const userInfo = await usersModel.create({
+                name,
+                email,
+                password:hash
+              });
+              if(!userInfo){
+                  return res.status(500).send("Unable to store in DB");
+                }
+              res.status(201).json(userInfo);
+        });
     });
 
-    if (!userInfo) {
-      return res.status(500).send("Unable to store in DB");
-    }
-
-    res.status(201).json(userInfo); // return created user
   } catch (err) {
     console.error(err);
     res
@@ -39,11 +43,16 @@ const getUser = async (req,res) => {
     }
   const validUser = await usersModel.findOne({
     where:{
-      email,
-      password
+      email
     }
   })
   if(!validUser) return res.status(500).send("Unable to find in DB");
+  bcrypt.compare(password, validUser.password, function(err, result) {
+    if(result === true){
+      return res.status(200).json(validUser);
+    }
+    else return res.status(400).json(validUser);
+  });
   res.status(200).json(validUser);
   }
   catch(err){

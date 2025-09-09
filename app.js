@@ -20,6 +20,9 @@ require('./models');
 const usersRoute = require('./routes/usersRoutes');
 app.use('/',usersRoute);
 
+const expenseRoute = require('./routes/expensesRoutes');
+app.use('/',expenseRoute);
+
 const port = process.env.PORT;
 
 db.authenticate() // test connection first
