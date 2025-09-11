@@ -21,7 +21,11 @@ const usersRoute = require('./routes/usersRoutes');
 app.use('/',usersRoute);
 
 const expenseRoute = require('./routes/expensesRoutes');
-app.use('/expense',expenseRoute);
+const auth = require('./middleware/authentication');
+app.use('/expense',auth.authentication,expenseRoute);
+
+const paymentRoute = require('./routes/paymentsRoutes');
+app.use('/payment',paymentRoute);
 
 const port = process.env.PORT;
 

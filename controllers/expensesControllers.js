@@ -1,11 +1,14 @@
 const {expense} = require('../models/index');
-
+const jwt = require('jsonwebtoken');
 
 const postExpense = async (req,res) => {
     const {userId,expenseAmount,expenseDescription,expenseCategory} = req.body;
     
+    const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+
+    console.log(decryptUserId);
     const expenseInfo = await expense.create({
-        userId,
+        userId:decryptUserId?.userId,
         expenseAmount,
         expenseDescription,
         expenseCategory
@@ -19,8 +22,10 @@ const postExpense = async (req,res) => {
 const getExpense = async (req,res) => {
     try{
     const {userId} = req.params;
+    const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+
     const expenseList = await expense.findAll({where:{
-        userId
+        userId:decryptUserId.userId
     }});
     if(expenseList.length === 0) return res.status(404).json({ error: "No expenses found for this user" });
     return res.status(200).json(expenseList);

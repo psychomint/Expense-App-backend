@@ -1,6 +1,12 @@
 const usersModel = require('../models/users');
 const bcrypt = require('bcrypt');
 const saltRounds = 10;
+const jwt = require('jsonwebtoken');
+
+
+const generateAccessToken = (id,name) => {
+  return jwt.sign({userId:id, name:name},"a-string-secret-at-least-256-bits-long",)
+}
 
 const postUser = async (req, res) => {
   try {
@@ -52,7 +58,8 @@ const getUser = async (req,res) => {
       return res.status(500).json({ error: "Error while checking password" });
     }
     if(result === true){
-      return res.status(200).json(findUser);
+      const gAT = generateAccessToken(findUser?.id, findUser?.name)
+      return res.status(200).json(gAT);
     }
     else return res.status(400).json({ error: "Invalid credentials" });
   });
