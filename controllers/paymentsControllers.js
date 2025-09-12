@@ -75,7 +75,7 @@ exports.verifyPremium = async (req,res) => {
       paymentStatus: 'Success'
     }
   });
-  if(successPayment){
+  if(successPayment.length > 0){
     return res.json({ isPremium: true });
   }
   // if(

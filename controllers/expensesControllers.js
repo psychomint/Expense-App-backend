@@ -1,38 +1,50 @@
+const sequelize = require('../DB/DB_CONNECTION');
 const {expense, users} = require('../models/index');
 const jwt = require('jsonwebtoken');
 
 const postExpense = async (req,res) => {
-    const {userId,expenseAmount,expenseDescription,expenseCategory} = req.body;
-    
-    const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+    const transaction = await sequelize.transaction();
+    try{
+        const {userId,expenseAmount,expenseDescription,expenseCategory} = req.body;
+        
+        const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
 
-    console.log(decryptUserId);
-    const expenseInfo = await expense.create({
-        userId:decryptUserId?.userId,
-        expenseAmount,
-        expenseDescription,
-        expenseCategory
-    });
+        console.log(decryptUserId);
+        const expenseInfo = await expense.create({
+            userId:decryptUserId?.userId,
+            expenseAmount,
+            expenseDescription,
+            expenseCategory
+        },{transaction});
 
-   
-
-    if(!expenseInfo) return res.status(500).send("Unable to store in DB");
-
-    //  const updateExpense = await users.update({
-    //     totalExpense:users.totalExpense+expenseAmount},
-    //     {
-    //     where:{
-    //         id:decryptUserId
-    //     }
-    //  });
-    const updateExpense = await users.increment(
-                            { totalExpense: expenseAmount },
-                            { where: { id: decryptUserId?.userId } }
-                            );
     
 
+        if(!expenseInfo) return res.status(500).send("Unable to store in DB");
 
-    res.status(201).json(expenseInfo);
+        //  const updateExpense = await users.update({
+        //     totalExpense:users.totalExpense+expenseAmount},
+        //     {
+        //     where:{
+        //         id:decryptUserId
+        //     }
+        //  });
+        const updateExpense = await users.increment(
+                                { totalExpense: expenseAmount },
+                                { where: { id: decryptUserId?.userId }, transaction }
+                                );
+        
+        await transaction.commit();
+
+        res.status(201).json(expenseInfo);
+    }
+    catch(err){
+        console.log(err);
+        await transaction.rollback();
+        res
+        .status(500)
+        .send({ error: err.errors?.[0]?.message || "Internal Server Error" });
+        }
+    
 }
 
 
