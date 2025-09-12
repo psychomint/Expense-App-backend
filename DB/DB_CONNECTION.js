@@ -12,7 +12,8 @@ const sequelize = new Sequelize(process.env.DB_NAME, process.env.DB_USER, proces
       rejectUnauthorized: false, 
     },
   },
-  logging: false,
+  logging:false
+  //logging: console.log,
 });
 
 (

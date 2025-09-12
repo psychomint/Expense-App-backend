@@ -23,7 +23,8 @@ const postUser = async (req, res) => {
             const userInfo = await usersModel.create({
                 name,
                 email,
-                password:hash
+                password:hash,
+                totalExpense:0
               });
               if(!userInfo){
                   return res.status(500).send("Unable to store in DB");

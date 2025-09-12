@@ -1,4 +1,4 @@
-const {expense} = require('../models/index');
+const {expense, users} = require('../models/index');
 const jwt = require('jsonwebtoken');
 
 const postExpense = async (req,res) => {
@@ -14,7 +14,24 @@ const postExpense = async (req,res) => {
         expenseCategory
     });
 
+   
+
     if(!expenseInfo) return res.status(500).send("Unable to store in DB");
+
+    //  const updateExpense = await users.update({
+    //     totalExpense:users.totalExpense+expenseAmount},
+    //     {
+    //     where:{
+    //         id:decryptUserId
+    //     }
+    //  });
+    const updateExpense = await users.increment(
+                            { totalExpense: expenseAmount },
+                            { where: { id: decryptUserId?.userId } }
+                            );
+    
+
+
     res.status(201).json(expenseInfo);
 }
 

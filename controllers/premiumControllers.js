@@ -10,23 +10,27 @@ const getLeaderboardData = async (req,res) => {
         // GROUP BY expenseDB.users.id
         // ORDER BY total_count desc;
         
+        // const result = await users.findAll({
+        //                     attributes: [
+        //                         "name",
+        //                         "email",
+        //                         [fn("SUM", col("expenses.expenseAmount")), "total_count"]
+        //                     ],
+        //                     include: [
+        //                         {
+        //                         model: expense,
+        //                         attributes: [],
+        //                         required: false   // makes it LEFT JOIN instead of INNER JOIN
+        //                         }
+        //                     ],
+        //                     group: ["users.id"],   // GROUP BY users.id
+        //                     order: [[fn("SUM", col("expenses.expenseAmount")), "DESC"]],
+        //                     raw: true
+        //                 });
         const result = await users.findAll({
-                            attributes: [
-                                "name",
-                                "email",
-                                [fn("SUM", col("expenses.expenseAmount")), "total_count"]
-                            ],
-                            include: [
-                                {
-                                model: expense,
-                                attributes: [],
-                                required: false   // makes it LEFT JOIN instead of INNER JOIN
-                                }
-                            ],
-                            group: ["users.id"],   // GROUP BY users.id
-                            order: [[fn("SUM", col("expenses.expenseAmount")), "DESC"]],
-                            raw: true
-                        });
+            order: [[col('totalExpense'), "DESC"]]
+        });
+        
         res.status(200).json(result);
     }
     catch(err){

@@ -22,7 +22,11 @@ const users = sequelize.define('users', {
     password:{
         type:DataTypes.TEXT,
         allowNull:false,
-    }
+    },
+    totalExpense: {
+        type: DataTypes.DECIMAL(10, 2),  // Example: 99999999.99
+        allowNull: false,
+    },
 },
 {
     timestamps:true,
