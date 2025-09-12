@@ -31,6 +31,13 @@ const premiumRoute = require('./routes/premiumRoutes');
 app.use('/premium',premiumRoute);
 const port = process.env.PORT;
 
+const mailerRoute = require('./routes/mailerRoutes');
+
+app.use('/reset', mailerRoute);  // attach directly as route handler
+
+const password = require('./routes/passwordRoutes');
+app.use('/password',password);
+
 db.authenticate() // test connection first
 .then(() => {
     console.log("Database connected successfully.");
