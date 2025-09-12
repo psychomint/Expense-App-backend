@@ -27,6 +27,8 @@ app.use('/expense',auth.authentication,expenseRoute);
 const paymentRoute = require('./routes/paymentsRoutes');
 app.use('/payment',paymentRoute);
 
+const premiumRoute = require('./routes/premiumRoutes');
+app.use('/premium',premiumRoute);
 const port = process.env.PORT;
 
 db.authenticate() // test connection first

@@ -5,16 +5,18 @@
 
 const { payment } = require("../models");
 const { createOrder, getPaymentStatus } = require("../services/paymentServices");
-
+const jwt = require('jsonwebtoken');
 
 exports.processPayment = async (req,res) => {
     const orderId = "ORDER-" + Date.now();
     const orderAmount = 2000;
     const orderCurrency = "INR";
-    const customerId = "1";
+    // const customerId = "1";
     const customerPhone = "9876504321";
     try{
         // Create an order in cashfree and get the payment session ID
+        const {userId} = req.params;
+        const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
         const paymentSessionId = await createOrder(
             orderId,
             orderAmount,
@@ -30,6 +32,7 @@ exports.processPayment = async (req,res) => {
             orderAmount,
             orderCurrency,
             paymentStatus: "Pending",
+            userId:customerId
         });
 
         res.json({paymentSessionId,orderId});
@@ -61,3 +64,33 @@ exports.updatePaymentStatus = async (req, res) => {
     res.status(500).json({ error: "Failed to update payment status" });
   }
 };
+
+exports.verifyPremium = async (req,res) => {
+  try{
+  const {userId} = req.params;
+  const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
+  const successPayment = await payment.findAll({
+    where:{
+      userId:customerId,
+      paymentStatus: 'Success'
+    }
+  });
+  if(successPayment){
+    return res.json({ isPremium: true });
+  }
+  // if(
+  //   paymentInfo.filter((payment) => (
+  //     payment.paymentStatus === 'Success'
+  //   )).length > 0
+  // ){
+  //   console.log(paymentInfo);
+  //   return res.json({ isPremium: true });
+  // }
+  return res.json({ isPremium: false });
+  }
+  catch(err){
+    console.error("Error verifying premium:", err.message);
+    res.status(500).json({ error: "Failed to verify premium" });
+  }
+
+}
