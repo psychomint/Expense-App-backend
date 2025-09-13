@@ -1,6 +1,10 @@
 const express = require('express');
-const { forgetPassword } = require('../controllers/passwordControllers');
+const { resetpassword, forgotPassword, updatepassword } = require('../controllers/passwordControllers');
 const router = express.Router();
 
-router.post('/reset-password/:id',forgetPassword)
+
+router.get('/forgot-password',forgotPassword);
+router.get('/reset-password/:id',resetpassword);
+router.get('/updatepassword/:resetpasswordid', updatepassword)
+
 module.exports = router;

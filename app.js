@@ -7,10 +7,11 @@ app.use(express.json());
 
 const cors = require("cors");
 app.use(cors(
-  { 
-    origin: "http://localhost:1234" 
-  }
+  // { 
+  //   origin: "http://localhost:1234" 
+  // }
 ));
+
 
 require('dotenv').config();
 require('./models');
@@ -31,9 +32,9 @@ const premiumRoute = require('./routes/premiumRoutes');
 app.use('/premium',premiumRoute);
 const port = process.env.PORT;
 
-const mailerRoute = require('./routes/mailerRoutes');
+// const mailerRoute = require('./routes/mailerRoutes');
 
-app.use('/reset', mailerRoute);  // attach directly as route handler
+// app.use('/reset', mailerRoute);  // attach directly as route handler
 
 const password = require('./routes/passwordRoutes');
 app.use('/password',password);
