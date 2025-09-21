@@ -3,13 +3,15 @@ const bcrypt = require('bcrypt');
 const saltRounds = 10;
 var Sib = require('sib-api-v3-sdk');
 var client = Sib.ApiClient.instance;
+require("dotenv").config();
 
 const forgotPassword = async (req,res) => {
   try {
     const {email} = req.headers;
 
     const apiKey = client.authentications['api-key'];
-    apiKey.apiKey = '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';
+    apiKey.apiKey = process.env.SENDINBLUE_API_KEY;
+
     const tranEmailApi = new Sib.TransactionalEmailsApi();
 
     const findUser = await users.findOne({where:{

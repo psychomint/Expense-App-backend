@@ -28,10 +28,14 @@ const postExpense = async (req,res) => {
         //         id:decryptUserId
         //     }
         //  });
+        if(expenseAmount < 0){
+            //expenseAmount = -(expenseAmount)
         const updateExpense = await users.increment(
-                                { totalExpense: expenseAmount },
+                                { totalExpense: -expenseAmount },
                                 { where: { id: decryptUserId?.userId }, transaction }
                                 );
+        }
+
         
         await transaction.commit();
 
@@ -50,13 +54,48 @@ const postExpense = async (req,res) => {
 
 const getExpense = async (req,res) => {
     try{
+//http://localhost:3000/expense/ManageExpenses/${userId}
+//o?pageNumber=${pageNum}?rowsPerPage=${rowNum}
     const {userId} = req.params;
+    const {pageNumber = 1, rowsPerPage = 5} = req.query;
+    const limitValue = Number(rowsPerPage);
+    const skipValue = (pageNumber-1)*rowsPerPage;
+    console.log(pageNumber,rowsPerPage,limitValue,skipValue);
     const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+
+    const totalCount = await expense.count({
+      where: { userId: decryptUserId.userId }
+    });
 
     const expenseList = await expense.findAll({where:{
         userId:decryptUserId.userId
-    }});
-    if(expenseList.length === 0) return res.status(404).json({ error: "No expenses found for this user" });
+    },
+    limit:limitValue,
+    offset:skipValue
+});
+    if(expenseList.length === 0) return res.status(200).json(expenseList);
+    let exp = 0, inc = 0;
+    //console.log(expenseList);
+    const totalPages = Math.ceil(totalCount / limitValue)
+    const data = expenseList.forEach((e)=>{
+        //console.log(e?.dataValues?.expenseAmount);
+        if(e?.dataValues?.expenseAmount < 0){
+            exp = exp + (-1*(e?.dataValues?.expenseAmount));
+            
+        }
+        else{
+            inc = inc + e?.dataValues?.expenseAmount;
+        }
+        e.dataValues.expense = exp;
+        e.dataValues.income = inc;
+        e.dataValues.totalPages = totalPages;
+    })
+    //console.log(JSON.stringify(expenseList));
+    // const totalPagesObj = {
+    //     totalPages: Math.ceil(totalCount / limitValue)
+    // };
+    // console.log(totalPagesObj);
+    // expenseList.push(totalPagesObj)
     return res.status(200).json(expenseList);
     }
     catch(err){
@@ -72,11 +111,24 @@ const getExpense = async (req,res) => {
 const deleteExpense = async (req,res) => {
     try{
         const {id} = req.params;
+        const userIdData = await expense.findOne({where:{id}});
         const affectedRows = await expense.destroy({where:{
             id
         }});
         if(affectedRows === 0) return res.status(404).json({msg:"affectedRows is 0"});
-        res.status(200).json({deletedRows:affectedRows});
+        else{
+            console.log(userIdData?.userId);
+            if(userIdData.expenseAmount < 0){
+                await users.increment(
+                            { totalExpense: -userIdData.expenseAmount }, // subtract directly
+                            { where: { id: userIdData.userId } }
+                );
+            }
+           // console.log('userUpdate',userUpdate);
+
+            res.status(200).json({deletedRows:affectedRows});
+        }
+        
     }
     catch(err){
     console.log(err);
