@@ -5,13 +5,15 @@ const jwt = require('jsonwebtoken');
 const postExpense = async (req,res) => {
     const transaction = await sequelize.transaction();
     try{
-        const {userId,expenseAmount,expenseDescription,expenseCategory} = req.body;
-        
-        const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+        const {expenseAmount,expenseDescription,expenseCategory} = req.body;
+        console.log(expenseAmount,expenseDescription,expenseCategory);
+        const userId = req.user?.userId
+        console.log("userId","postExpense", userId)
+        //const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
 
-        console.log(decryptUserId);
+        //console.log(decryptUserId);
         const expenseInfo = await expense.create({
-            userId:decryptUserId?.userId,
+            userId:userId,
             expenseAmount,
             expenseDescription,
             expenseCategory
@@ -28,13 +30,14 @@ const postExpense = async (req,res) => {
         //         id:decryptUserId
         //     }
         //  });
-        if(expenseAmount < 0){
+        //if(expenseAmount < 0){
             //expenseAmount = -(expenseAmount)
+            console.log("expenseAmount",expenseAmount);
         const updateExpense = await users.increment(
-                                { totalExpense: -expenseAmount },
-                                { where: { id: decryptUserId?.userId }, transaction }
+                                { totalExpense: expenseAmount },
+                                { where: { id: userId }, transaction }
                                 );
-        }
+        //}
 
         
         await transaction.commit();
@@ -56,19 +59,19 @@ const getExpense = async (req,res) => {
     try{
 //http://localhost:3000/expense/ManageExpenses/${userId}
 //o?pageNumber=${pageNum}?rowsPerPage=${rowNum}
-    const {userId} = req.params;
+    const userId = req.user?.userId;
     const {pageNumber = 1, rowsPerPage = 5} = req.query;
     const limitValue = Number(rowsPerPage);
     const skipValue = (pageNumber-1)*rowsPerPage;
     console.log(pageNumber,rowsPerPage,limitValue,skipValue);
-    const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
+    //const decryptUserId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",);
 
     const totalCount = await expense.count({
-      where: { userId: decryptUserId.userId }
+      where: { userId }
     });
 
     const expenseList = await expense.findAll({where:{
-        userId:decryptUserId.userId
+        userId
     },
     limit:limitValue,
     offset:skipValue
@@ -112,20 +115,27 @@ const deleteExpense = async (req,res) => {
     try{
         const {id} = req.params;
         const userIdData = await expense.findOne({where:{id}});
+        const userId = req.user?.userId;
+        console.log("userId", "deleteExpense", userId);
         const affectedRows = await expense.destroy({where:{
             id
         }});
         if(affectedRows === 0) return res.status(404).json({msg:"affectedRows is 0"});
         else{
-            console.log(userIdData?.userId);
+            // console.log(userIdData?.userId);
+            console.log("expenseAmount to be deleted --> ", userIdData.expenseAmount);
             if(userIdData.expenseAmount < 0){
                 await users.increment(
                             { totalExpense: -userIdData.expenseAmount }, // subtract directly
                             { where: { id: userIdData.userId } }
                 );
             }
-           // console.log('userUpdate',userUpdate);
-
+            else{
+                await users.decrement(
+                            { totalExpense: userIdData.expenseAmount }, // subtract directly
+                            { where: { id: userIdData.userId } }
+                );
+            }
             res.status(200).json({deletedRows:affectedRows});
         }
         
@@ -140,9 +150,16 @@ const deleteExpense = async (req,res) => {
 
 }
 
+const downloadExpense = async (req,res) => {
+    const userId = req.user?.userId;
+    // const data = await getExpense(userId);
+    //console.log(await getExpense(userId));
+    console.log("userId","downloadExpense", userId);
+}
 
 module.exports = {
     postExpense,
     getExpense,
-    deleteExpense
+    deleteExpense,
+    downloadExpense
 }

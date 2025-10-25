@@ -3,7 +3,7 @@
 //     res.sendFile(path.join(__dirname,"../views/index.html"));
 // }
 
-const { payment } = require("../models");
+const { payment, users } = require("../models");
 const { createOrder, getPaymentStatus } = require("../services/paymentServices");
 const jwt = require('jsonwebtoken');
 
@@ -15,8 +15,10 @@ exports.processPayment = async (req,res) => {
     const customerPhone = "9876504321";
     try{
         // Create an order in cashfree and get the payment session ID
-        const {userId} = req.params;
-        const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
+        //const {userId} = req.params;
+        const customerId = req.user?.userId;
+        console.log("customerId", "processPayment",customerId)
+        //const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
         const paymentSessionId = await createOrder(
             orderId,
             orderAmount,
@@ -47,7 +49,8 @@ exports.processPayment = async (req,res) => {
 exports.updatePaymentStatus = async (req, res) => {
   try {
     const { paymentSessionId:orderId } = req.params; // from route /payment-status/:orderId
-
+    const {userId} = req.query;
+    console.log(userId);
     // Call service (Cashfree API)
     const orderStatus = await getPaymentStatus(orderId);
 
@@ -56,6 +59,7 @@ exports.updatePaymentStatus = async (req, res) => {
       { paymentStatus: orderStatus },
       { where: { orderId } }
     );
+    await users.update({ isPremium: true }, { where: { id: userId } });
     console.log({ orderId, paymentStatus: orderStatus })
     return res.redirect("http://localhost:1234/expense");
     //return res.json({ orderId, paymentStatus: orderStatus });
@@ -67,8 +71,9 @@ exports.updatePaymentStatus = async (req, res) => {
 
 exports.verifyPremium = async (req,res) => {
   try{
-  const {userId} = req.params;
-  const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
+  //const {userId} = req.params;
+  const customerId = req.user?.userId;
+  //const customerId = jwt.verify(userId,"a-string-secret-at-least-256-bits-long",)?.userId;
   const successPayment = await payment.findAll({
     where:{
       userId:customerId,
@@ -76,6 +81,8 @@ exports.verifyPremium = async (req,res) => {
     }
   });
   if(successPayment.length > 0){
+    
+
     return res.json({ isPremium: true });
   }
   // if(

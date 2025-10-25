@@ -27,6 +27,10 @@ const users = sequelize.define('users', {
         type: DataTypes.DECIMAL(10, 2),  // Example: 99999999.99
         allowNull: false,
     },
+    isPremium:{
+        type:DataTypes.BOOLEAN,
+        allowNull:true,
+    }
 },
 {
     timestamps:true,

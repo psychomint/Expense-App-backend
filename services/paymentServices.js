@@ -23,7 +23,7 @@ export const createOrder = async (
                 // customer_email: "test@cashfree.com"
             },
             order_meta: {
-                "return_url": `http://localhost:3000/payment/payment-status/${orderId}`,
+                "return_url": `http://localhost:3000/payment/payment-status/${orderId}?userId=${customerId}`,
                 payment_methods: "cc,dc,upi"
             },
             order_expiry_time : formattedExpiryDate,

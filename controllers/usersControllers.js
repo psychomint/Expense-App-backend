@@ -41,7 +41,7 @@ const postUser = async (req, res) => {
   }
 };
 
-const getUser = async (req,res) => {
+const loginUser = async (req,res) => {
   try{
   const { email, password } = req.body;
   const findUser = await usersModel.findOne({where:{email}})
@@ -59,7 +59,8 @@ const getUser = async (req,res) => {
       return res.status(500).json({ error: "Error while checking password" });
     }
     if(result === true){
-      const gAT = generateAccessToken(findUser?.id, findUser?.name)
+      const gAT = generateAccessToken(findUser?.id, findUser?.name);
+      console.log('token ',"loginUser", gAT)
       return res.status(200).json(gAT);
     }
     else return res.status(400).json({ error: "Invalid credentials" });
@@ -76,5 +77,5 @@ const getUser = async (req,res) => {
 
 module.exports = {
     postUser,
-    getUser
+    loginUser
 }

@@ -22,8 +22,8 @@ const usersRoute = require('./routes/usersRoutes');
 app.use('/',usersRoute);
 
 const expenseRoute = require('./routes/expensesRoutes');
-const auth = require('./middleware/authentication');
-app.use('/expense',auth.authentication,expenseRoute);
+// const auth = require('./middleware/authentication');
+app.use('/expense', expenseRoute);
 
 const paymentRoute = require('./routes/paymentsRoutes');
 app.use('/payment',paymentRoute);
